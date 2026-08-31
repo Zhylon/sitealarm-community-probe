@@ -2,6 +2,28 @@
 
 use Illuminate\Support\Str;
 
+/*
+|--------------------------------------------------------------------------
+| File Cache Path
+|--------------------------------------------------------------------------
+|
+| Set CACHE_PATH to control exactly where the "file" cache store below
+| writes its data - useful if the default location isn't writable, or you
+| want it somewhere specific (e.g. tmpfs).
+|
+| If it's not set: storage_path() resolves *inside* a compiled Phar archive
+| (see `php probe app:build`), and the Phar stream wrapper cannot write
+| files there - every write would fail with "phar error: open mode append
+| not supported". So when running compiled, default to a writable
+| directory next to the Phar file instead; otherwise fall back to the
+| normal storage path.
+|
+*/
+
+$fileCachePath = env('CACHE_PATH') ?: (Phar::running(false) !== ''
+    ? dirname(Phar::running(false)).'/storage/framework/cache/data'
+    : storage_path('framework/cache/data'));
+
 return [
 
     /*
@@ -54,8 +76,8 @@ return [
 
         'file' => [
             'driver'    => 'file',
-            'path'      => storage_path('framework/cache/data'),
-            'lock_path' => storage_path('framework/cache/data'),
+            'path'      => $fileCachePath,
+            'lock_path' => $fileCachePath,
         ],
 
         'memcached' => [

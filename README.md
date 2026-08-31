@@ -71,17 +71,27 @@ cp .env.example .env
 ```
 
 ```dotenv
-PROBE_MAIN_URL=https://sitealarm.app
+PROBE_MAIN_URL=https://sitealarm.app/api/probe
 PROBE_LOCATION_TOKEN=your-bearer-token
 PROBE_LOCATION_SLUG=your-location-slug
 
 CACHE_STORE=file
+LOG_CHANNEL=stderr
 ```
 
 `CACHE_STORE=file` matters: the probe re-verifies its credentials against the main API on every run and
 caches that check for an hour, but only if the cache actually persists between runs. The default
 in-memory driver doesn't survive past a single process, which — given the probe is invoked fresh every
 minute by cron — would mean re-verifying on every single run. Leave it set to `file`.
+
+`LOG_CHANNEL=stderr` keeps log output on stderr (visible in your cron/systemd logs) instead of writing
+to `storage/logs/laravel.log` — simpler to collect, and it sidesteps `storage_path()` resolving inside
+a compiled binary's (read-only) archive.
+
+The `file` cache store above needs an actual writable path either way. By default it picks a directory
+next to the binary when running as a compiled Phar (see `config/cache.php`), so `CACHE_STORE=file` works
+out of the box whether you run from source or as a prebuilt binary — but if that default isn't writable
+on your system, set `CACHE_PATH` in your `.env` to point it wherever you like.
 
 Never commit your `.env` file or paste your bearer token anywhere public; it grants full access to
 report results as your probe location. `.env` is already covered by `.gitignore`.
