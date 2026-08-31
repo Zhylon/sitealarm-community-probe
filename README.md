@@ -39,14 +39,18 @@ there's nothing to compile to run it. Pick whichever of the two fits your setup:
 
 ### Option A: Download a prebuilt binary
 
-Check this repository's [Releases](https://github.com/zhylon/sitealarm-community-probe/releases) page
-for a prebuilt `probe` binary. Download it, make it executable, and run it directly — no PHP project
-setup required on the target machine, just a PHP CLI binary available on the `$PATH`:
+Grab the latest `probe` binary straight from this repository's
+[Releases](https://github.com/zhylon/sitealarm-community-probe/releases) page:
 
 ```bash
+curl -L -o probe https://github.com/zhylon/sitealarm-community-probe/releases/latest/download/probe
 chmod +x probe
 ./probe list
 ```
+
+That URL always resolves to the most recent release's asset, so it's safe to reuse in scripts (e.g. a
+deploy step that re-downloads the probe on every update). No PHP project setup is required on the
+target machine — just a PHP CLI binary available on the `$PATH`.
 
 ### Option B: Run from source
 
