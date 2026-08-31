@@ -6,6 +6,12 @@ use Throwable;
 use App\Commands\SitealarmCommand;
 use Illuminate\Console\Scheduling\Schedule;
 
+/**
+ * Sends a periodic heartbeat to the main Sitealarm API so it knows this
+ * probe location is still online and processing its schedule, independent
+ * of whether it currently has any monitors assigned (see
+ * ProbeMonitorCommand, which only reports when it has monitors to check).
+ */
 class ProbeStillAwakeCommand extends SitealarmCommand
 {
     /**
@@ -20,10 +26,14 @@ class ProbeStillAwakeCommand extends SitealarmCommand
      *
      * @var string
      */
-    protected $description = 'Command description';
+    protected $description = 'Sends a heartbeat to the main Sitealarm API to signal this probe is still online';
 
     /**
      * Define the command's schedule.
+     *
+     * Runs every minute so a missed heartbeat (i.e. no heartbeat received
+     * within roughly a minute) can be treated by the main API as this
+     * probe being offline.
      */
     public function schedule(Schedule $schedule): void
     {

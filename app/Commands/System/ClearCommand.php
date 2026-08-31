@@ -12,6 +12,15 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputArgument;
 
+/**
+ * Registers the standard `cache:clear` command for this probe.
+ *
+ * Laravel Zero does not register framework cache commands automatically -
+ * this is Illuminate\Cache\Console\ClearCommand, copied in as-is (not a
+ * probe-specific modification), which is the documented way to opt into a
+ * built-in command in a Laravel Zero app. Useful when troubleshooting the
+ * probe verification cache (see App\Commands\SitealarmCommand::verify()).
+ */
 #[AsCommand(name: 'cache:clear')]
 class ClearCommand extends Command
 {
